@@ -1,0 +1,90 @@
+# Bookstore UI
+
+The React frontend for the Bookstore application. It uses Vite for local development and production builds, and communicates with the Bookstore backend API for catalog, account, cart, checkout, and payment features.
+
+## Requirements
+
+- Node.js 20.19+ or 22.12+
+- npm
+- The Bookstore backend API for API-powered features
+
+Check your installed versions:
+
+```shell
+node --version
+npm --version
+```
+
+## Installation
+
+Run frontend commands from the project root:
+
+```shell
+cd bookstore-ui
+npm install
+```
+
+## Configuration
+
+The frontend uses `http://localhost:8181/api` as its default backend URL. To use a different backend, copy `.env.example` to `.env` in the project root:
+
+```dotenv
+Copy-Item .env.example .env
+```
+
+Then set `VITE_API_BASE_URL` in `.env`:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8181/api
+```
+
+Set the value to the backend API base URL and restart the Vite development server. The backend must be running for catalog, account, cart, checkout, and payment requests to succeed.
+
+## Development
+
+Start the development server from the project root:
+
+```shell
+npm run dev
+```
+
+Open the URL printed by Vite. The default URL is `http://localhost:3000`. Stop the server with `Ctrl+C`.
+
+## Tests and quality checks
+
+Run the test suite once:
+
+```shell
+npm test -- --run
+```
+
+Run ESLint:
+
+```shell
+npm run lint
+```
+
+Create a production build:
+
+```shell
+npm run build
+```
+
+Serve the production build locally after building:
+
+```shell
+npm run preview
+```
+
+## Project layout
+
+```text
+src/
+  api/
+    httpClient.js  Axios instance, auth header, and response errors
+    services.js    Book, auth, cart, order, and payment API functions
+  components/   Shared UI components
+  context/      Authentication and cart state
+  pages/        Route-level screens
+  utils/        Shared utility functions
+```
