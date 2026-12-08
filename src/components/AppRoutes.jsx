@@ -23,7 +23,7 @@ export default function AppRoutes({ cartState }) {
 
     return (
         <>
-            <Navbar itemCount={itemCount} resetCart={resetCart} />
+            <Navbar itemCount={itemCount} />
             <main className="container">
                 <Routes>
                     <Route

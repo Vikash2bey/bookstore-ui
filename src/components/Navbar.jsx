@@ -1,13 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function Navbar({ itemCount, resetCart }) {
+export default function Navbar({ itemCount }) {
     const { isAuthenticated, username, logout } = useAuth();
     const navigate = useNavigate();
 
     const handleLogout = () => {
         logout();
-        resetCart();
         navigate('/login');
     };
 

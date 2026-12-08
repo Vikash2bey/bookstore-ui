@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { bookApi } from '../api/services';
 import BookCard from '../components/BookCard';
+import { EmptyState, LoadingState } from '../components/PageState';
 import { useAuth } from '../context/AuthContext';
 
 export default function BooksPage({ addItem, cartError }) {
@@ -54,7 +55,7 @@ export default function BooksPage({ addItem, cartError }) {
     };
 
     if (loading) {
-        return <p role="status">Loading books...</p>;
+        return <LoadingState>Loading books...</LoadingState>;
     }
 
     return (
@@ -68,7 +69,7 @@ export default function BooksPage({ addItem, cartError }) {
                     <BookCard key={book.id} book={book} onAdd={handleAdd} />
                 ))}
             </div>
-            {books.length === 0 && !error && <p className="state">No books are available right now.</p>}
+            {books.length === 0 && !error && <EmptyState>No books are available right now.</EmptyState>}
         </section>
     );
 }

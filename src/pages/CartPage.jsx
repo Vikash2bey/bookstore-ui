@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { orderApi } from '../api/services';
+import CartItemRow from '../components/CartItemRow';
+import { EmptyState, LoadingState } from '../components/PageState';
 import { formatCurrency } from '../utils/format';
 
 export default function CartPage({
@@ -69,8 +71,8 @@ export default function CartPage({
                 <h1>Your Cart</h1>
                 {displayedError && <div className="alert alert--error" role="alert">{displayedError}</div>}
                 {loading
-                    ? <p className="state" role="status">Loading your cart...</p>
-                    : !displayedError && <p className="state">Your cart is empty.</p>}
+                    ? <LoadingState className="state">Loading your cart...</LoadingState>
+                    : !displayedError && <EmptyState>Your cart is empty.</EmptyState>}
             </section>
         );
     }
@@ -91,48 +93,13 @@ export default function CartPage({
                 </thead>
                 <tbody>
                     {cart.items.map((item) => (
-                        <tr key={item.bookId}>
-                            <td>
-                                <strong>{item.title}</strong>
-                                <div className="muted">by {item.author}</div>
-                            </td>
-                            <td>{formatCurrency(item.unitPrice)}</td>
-                            <td>
-                                <div className="qty">
-                                    <button
-                                        type="button"
-                                        className="btn btn--plusminus"
-                                        onClick={() => handleQuantityChange(item.bookId, item.quantity - 1)}
-                                        disabled={item.quantity <= 1 || updatingCart || processing}
-                                        aria-label={`Decrease quantity of ${item.title}`}
-                                    >
-                                        -
-                                    </button>
-                                    <span>{item.quantity}</span>
-                                    <button
-                                        type="button"
-                                        className="btn btn--plusminus"
-                                        onClick={() => handleQuantityChange(item.bookId, item.quantity + 1)}
-                                        disabled={updatingCart || processing}
-                                        aria-label={`Increase quantity of ${item.title}`}
-                                    >
-                                        +
-                                    </button>
-                                </div>
-                            </td>
-                            <td>{formatCurrency(item.lineTotal)}</td>
-                            <td>
-                                <button
-                                    type="button"
-                                    className="btn btn--danger"
-                                    onClick={() => handleRemoveItem(item.bookId)}
-                                    disabled={updatingCart || processing}
-                                    aria-label={`Remove ${item.title} from cart`}
-                                >
-                                    Remove
-                                </button>
-                            </td>
-                        </tr>
+                        <CartItemRow
+                            key={item.bookId}
+                            item={item}
+                            onQuantityChange={handleQuantityChange}
+                            onRemove={handleRemoveItem}
+                            disabled={updatingCart || processing}
+                        />
                     ))}
                 </tbody>
             </table>

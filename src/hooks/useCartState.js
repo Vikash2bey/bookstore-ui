@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cartApi } from '../api/services';
 import { useAuth } from '../context/AuthContext';
 
@@ -9,13 +9,21 @@ export default function useCartState() {
     const [cart, setCart] = useState(emptyCart);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const authRequest = useRef(null);
 
     useEffect(() => {
-        if (!isAuthenticated) {
-            return undefined;
-        }
-
         const controller = new AbortController();
+        authRequest.current = isAuthenticated ? controller : null;
+
+        if (!isAuthenticated) {
+            // Clear the previous session before a subsequent login can load another cart.
+            /* eslint-disable react-hooks/set-state-in-effect */
+            setCart(emptyCart);
+            setLoading(false);
+            setError(null);
+            /* eslint-enable react-hooks/set-state-in-effect */
+            return () => controller.abort();
+        }
 
         Promise.resolve()
             .then(() => {
@@ -46,13 +54,18 @@ export default function useCartState() {
     }, [isAuthenticated]);
 
     const updateCart = async (operation) => {
+        const request = authRequest.current;
         setError(null);
         try {
             const nextCart = await operation();
-            setCart(nextCart);
+            if (request && !request.signal.aborted) {
+                setCart(nextCart);
+            }
             return nextCart;
         } catch (requestError) {
-            setError(requestError.message);
+            if (request && !request.signal.aborted) {
+                setError(requestError.message);
+            }
             throw requestError;
         }
     };

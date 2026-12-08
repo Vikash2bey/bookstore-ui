@@ -58,6 +58,10 @@ Run the test suite once:
 npm test -- --run
 ```
 
+The Vitest suite exercises form validation, protected routes, catalog states, cart updates,
+checkout and payment flows, and authentication. API calls are mocked; a running backend is
+not required. Run `npm test` for watch mode.
+
 Run ESLint:
 
 ```shell
