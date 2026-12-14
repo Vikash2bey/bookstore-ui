@@ -71,7 +71,7 @@ function AuthControls() {
 
 describe('authentication and protected routes', () => {
     it('persists login and clears state and storage on logout', async () => {
-        apiClient.post.mockResolvedValue({ data: { token: 'token-1', name: 'Reader' } });
+        apiClient.post.mockResolvedValue({ data: { success: true, data: { token: 'token-1', name: 'Reader' } } });
         renderPage(<AuthControls />);
         fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
         expect(await screen.findByText('Signed in: Reader')).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe('authentication and protected routes', () => {
     });
 
     it('registers a valid account and navigates to the catalog', async () => {
-        apiClient.post.mockResolvedValue({ data: { token: 'new-token', name: 'Reader' } });
+        apiClient.post.mockResolvedValue({ data: { success: true, data: { token: 'new-token', name: 'Reader' } } });
         render(
             <MemoryRouter initialEntries={['/register']}>
                 <AuthProvider>
@@ -142,5 +142,16 @@ describe('authentication and protected routes', () => {
             username: 'Reader', email: 'reader@example.com', password: 'secret',
         }));
         expect(localStorage.getItem('token')).toBe('new-token');
+    });
+
+    it('shows an unsuccessful registration response without authenticating', async () => {
+        apiClient.post.mockResolvedValue({ data: { success: false, message: 'Email already registered', data: null } });
+        renderPage(<RegisterPage />);
+        fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'reader' } });
+        fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'reader@example.com' } });
+        fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Register' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Email already registered');
+        expect(localStorage.getItem('token')).toBeNull();
     });
 });

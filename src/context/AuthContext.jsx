@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, useState } from 'react';
-import apiClient from '../api/httpClient';
+import { authApi } from '../api/services';
 
 const AuthContext = createContext(null);
 
@@ -25,13 +25,13 @@ export function AuthProvider({ children }) {
             ...auth,
             isAuthenticated: Boolean(auth.token),
             async login(credentials) {
-                const { data } = await apiClient.post('/auth/login', credentials);
+                const data = await authApi.login(credentials);
                 const nextAuth = { token: data.token, username: data.name };
                 persistAuth(nextAuth);
                 setAuth(nextAuth);
             },
             async register(payload) {
-                const { data } = await apiClient.post('/auth/register', payload);
+                const data = await authApi.register(payload);
                 const nextAuth = { token: data.token, username: data.name };
                 persistAuth(nextAuth);
                 setAuth(nextAuth);

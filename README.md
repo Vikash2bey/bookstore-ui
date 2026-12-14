@@ -39,6 +39,7 @@ VITE_API_BASE_URL=http://localhost:8181/api
 ```
 
 Set the value to the backend API base URL and restart the Vite development server. The backend must be running for catalog, account, cart, checkout, and payment requests to succeed.
+API responses can use a `success`, `message`, and `data` envelope; the frontend also accepts the previous direct response format.
 
 ## Development
 
