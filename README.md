@@ -26,7 +26,7 @@ npm install
 
 ## Configuration
 
-The frontend uses `http://localhost:8181/api` as its default backend URL. To use a different backend, copy `.env.example` to `.env` in the project root:
+The frontend uses `http://localhost:8181/api/v1` as its default backend URL. To use a different backend, copy `.env.example` to `.env` in the project root:
 
 ```dotenv
 Copy-Item .env.example .env
@@ -35,7 +35,7 @@ Copy-Item .env.example .env
 Then set `VITE_API_BASE_URL` in `.env`:
 
 ```dotenv
-VITE_API_BASE_URL=http://localhost:8181/api
+VITE_API_BASE_URL=http://localhost:8181/api/v1
 ```
 
 Set the value to the backend API base URL and restart the Vite development server. The backend must be running for catalog, account, cart, checkout, and payment requests to succeed.

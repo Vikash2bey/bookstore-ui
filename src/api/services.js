@@ -45,7 +45,7 @@ export const cartApi = {
 export const orderApi = {
     checkout: (idempotencyKey) =>
         apiClient
-            .post('/orders/checkout', null, { headers: { 'Idempotency-Key': idempotencyKey } })
+            .post('/orders', null, { headers: { 'Idempotency-Key': idempotencyKey } })
             .then(getResponseData),
 };
 
