@@ -10,6 +10,7 @@ export default function PaymentPage() {
     const navigate = useNavigate();
     const [error, setError] = useState(null);
     const [processing, setProcessing] = useState(false);
+    const [paymentMethod, setPaymentMethod] = useState('VISA');
     const submitting = useRef(false);
 
     const handlePayment = async (event) => {
@@ -24,7 +25,7 @@ export default function PaymentPage() {
         setProcessing(true);
         setError(null);
         try {
-            const payment = await paymentApi.pay(orderId);
+            const payment = await paymentApi.pay(orderId, paymentMethod);
             navigate('/order-confirmation', { state: { order, payment }, replace: true });
         } catch (err) {
             setError(err.message);
@@ -56,11 +57,27 @@ export default function PaymentPage() {
                 <strong>{formatCurrency(order.totalAmount)}</strong>
             </div>
             <form onSubmit={handlePayment} aria-label="Payment">
-                <fieldset disabled={processing}>
+                <fieldset className="payment-methods" disabled={processing}>
                     <legend>Payment method</legend>
                     <label>
-                        <input type="radio" name="paymentMethod" value="payment" defaultChecked />
-                        Pay order
+                        <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="VISA"
+                            checked={paymentMethod === 'VISA'}
+                            onChange={(event) => setPaymentMethod(event.target.value)}
+                        />
+                        Visa
+                    </label>
+                    <label>
+                        <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="MASTER"
+                            checked={paymentMethod === 'MASTER'}
+                            onChange={(event) => setPaymentMethod(event.target.value)}
+                        />
+                        Mastercard
                     </label>
                 </fieldset>
                 <button className="btn btn--primary btn--lg" type="submit" disabled={processing}>

@@ -14,14 +14,21 @@ function getResponseData(response) {
     return result;
 }
 
+export const DEFAULT_BOOK_PAGE_SIZE = 20;
+
 export const bookApi = {
-    getAll: ({ signal } = {}) =>
-        apiClient.get('/books', { signal }).then((response) => {
-            const books = getResponseData(response);
-            if (!Array.isArray(books)) {
+    getAll: ({ page = 0, size = DEFAULT_BOOK_PAGE_SIZE, signal } = {}) =>
+        apiClient.get('/books', { params: { page, size, sort: 'title,asc' }, signal }).then((response) => {
+            const result = getResponseData(response);
+            if (Array.isArray(result)) {
+                return { content: result, page: null };
+            }
+            if (!result || !Array.isArray(result.content) || !result.page ||
+                !Number.isInteger(result.page.number) || result.page.number < 0 ||
+                !Number.isInteger(result.page.totalPages) || result.page.totalPages < 0) {
                 throw new Error('Invalid books response.');
             }
-            return books;
+            return result;
         }),
 };
 
@@ -50,8 +57,8 @@ export const orderApi = {
 };
 
 export const paymentApi = {
-    pay: (orderId) =>
+    pay: (orderId, paymentMethod) =>
         apiClient
-            .post(`/orders/${orderId}/pay`, null, { params: { paymentMethod: 'CARD' } })
+            .post(`/orders/${orderId}/pay`, null, { params: { paymentMethod } })
             .then(getResponseData),
 };

@@ -17,7 +17,7 @@ describe('API response envelopes', () => {
         ['update item', 'put', () => cartApi.updateItem(1, 2)],
         ['remove item', 'delete', () => cartApi.removeItem(1)],
         ['checkout', 'post', () => orderApi.checkout('key')],
-        ['payment', 'post', () => paymentApi.pay(1)],
+        ['payment', 'post', () => paymentApi.pay(1, 'VISA')],
     ];
 
     it.each(cases)('unwraps %s responses', async (_name, method, request) => {
@@ -34,11 +34,19 @@ describe('API response envelopes', () => {
 
     it('rejects unsuccessful responses with the server message', async () => {
         apiClient.post.mockResolvedValue({ data: { success: false, message: 'Payment declined', data: null } });
-        await expect(paymentApi.pay(1)).rejects.toThrow('Payment declined');
+        await expect(paymentApi.pay(1, 'VISA')).rejects.toThrow('Payment declined');
     });
 
     it('rejects malformed envelopes instead of treating them as successful', async () => {
         apiClient.post.mockResolvedValue({ data: { success: true, message: 'OK' } });
         await expect(orderApi.checkout('key')).rejects.toThrow('Invalid API response.');
+    });
+
+    it.each(['VISA', 'MASTER'])('sends the selected %s payment method', async (method) => {
+        apiClient.post.mockResolvedValue({ data: { status: 'PAID' } });
+        await paymentApi.pay(42, method);
+        expect(apiClient.post).toHaveBeenCalledWith('/orders/42/pay', null, {
+            params: { paymentMethod: method },
+        });
     });
 });

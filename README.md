@@ -40,6 +40,8 @@ VITE_API_BASE_URL=http://localhost:8181/api/v1
 
 Set the value to the backend API base URL and restart the Vite development server. The backend must be running for catalog, account, cart, checkout, and payment requests to succeed.
 API responses can use a `success`, `message`, and `data` envelope; the frontend also accepts the previous direct response format.
+The book catalog defaults to 20 books per page, sorted by title. Readers can choose 10, 20, 50, or 100 books per page; changing the size returns to the first page.
+At payment, readers can select Visa or Mastercard; Visa is selected by default.
 
 ## Development
 

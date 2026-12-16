@@ -63,10 +63,11 @@ describe('cart and checkout', () => {
         expect(await screen.findByRole('heading', { name: 'Payment' })).toBeInTheDocument();
         expect(props.resetCart).toHaveBeenCalledOnce();
         expect(orderApi.checkout).toHaveBeenCalledWith(expect.any(String));
+        expect(screen.getByRole('radio', { name: 'Visa' })).toBeChecked();
         fireEvent.click(screen.getByRole('button', { name: 'Pay order' }));
         expect(await screen.findByRole('heading', { name: 'Thank you! Your order is confirmed.' })).toBeInTheDocument();
         expect(screen.getByText('PAID')).toBeInTheDocument();
-        expect(paymentApi.pay).toHaveBeenCalledWith(42);
+        expect(paymentApi.pay).toHaveBeenCalledWith(42, 'VISA');
     });
 
     it('shows checkout errors without clearing the cart and retries with the same key', async () => {
@@ -80,6 +81,22 @@ describe('cart and checkout', () => {
         expect(orderApi.checkout.mock.calls[0][0]).toBe(orderApi.checkout.mock.calls[1][0]);
     });
 
+    it('locks the selected payment method while the request is processing', async () => {
+        let resolvePayment;
+        orderApi.checkout.mockResolvedValue(order);
+        paymentApi.pay.mockReturnValue(new Promise((resolve) => { resolvePayment = resolve; }));
+        renderCart();
+        fireEvent.click(screen.getByRole('button', { name: 'Checkout' }));
+        fireEvent.click(await screen.findByRole('radio', { name: 'Mastercard' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Pay order' }));
+        expect(paymentApi.pay).toHaveBeenCalledWith(42, 'MASTER');
+        expect(screen.getByRole('radio', { name: 'Visa' })).toBeDisabled();
+        expect(screen.getByRole('radio', { name: 'Mastercard' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Processing...' })).toBeDisabled();
+        resolvePayment({ status: 'PAID' });
+        expect(await screen.findByText('PAID')).toBeInTheDocument();
+    });
+
     it('shows payment errors and allows retry without repeating checkout', async () => {
         orderApi.checkout.mockResolvedValue(order);
         paymentApi.pay.mockRejectedValueOnce(new Error('Payment failed')).mockResolvedValueOnce({ status: 'PAID' });
@@ -87,10 +104,13 @@ describe('cart and checkout', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Checkout' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Pay order' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('Payment failed');
+        expect(paymentApi.pay).toHaveBeenCalledWith(42, 'VISA');
+        fireEvent.click(screen.getByRole('radio', { name: 'Mastercard' }));
         fireEvent.click(screen.getByRole('button', { name: 'Pay order' }));
         expect(await screen.findByText('PAID')).toBeInTheDocument();
         expect(orderApi.checkout).toHaveBeenCalledOnce();
         expect(paymentApi.pay).toHaveBeenCalledTimes(2);
+        expect(paymentApi.pay).toHaveBeenLastCalledWith(42, 'MASTER');
     });
 
     it('does not submit payment when the order ID is missing', async () => {
